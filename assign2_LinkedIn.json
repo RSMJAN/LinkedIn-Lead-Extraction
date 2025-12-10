@@ -1,0 +1,178 @@
+{
+  "name": "assign2_LinkedIn",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "366db338-d3bf-4e4c-a14f-6e10b1d625be",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://www.linkedin.com/jobs/search/?keywords=(freelancer%20OR%20agency)%20(\"lead%20generation\"%20OR%20\"sales%20automation\"%20OR%20\"b2b%20sales\")&location=United%20States&f_WT=1%2C2%2C3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e466ee97-d029-4071-8c15-5b8cd4460cb9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nconst item = $input.first();\nconst html = item.json.data;\n\n\nconst jobCards = Array.from(html.matchAll(/<div class=\"base-card[^]*?<\\/div>\\s*<\\/div>/g));\n\nfor (const card of jobCards) {\n  const jobHtml = card[0];\n\n  const jobname = jobHtml.match(/<h3 class=\"base-search-card__title\">\\s*([^<]+)/);\n  const company = jobHtml.match(/data-tracking-control-name=\"public_jobs_jserp-result_job-search-card-subtitle\"[^>]*>\\s*([^<]+)/);\n  const location = jobHtml.match(/<span class=\"job-search-card__location\">\\s*([^<]+)/);\n  const joburl = jobHtml.match(/href=\"([^\"]*jobs\\/view\\/[^\"]*)/);\n\n  results.push({\n    json: {\n      jobname: jobname ? jobname[1].trim() : '',\n      company: company ? company[1].trim() : '',\n      location: location ? location[1].trim() : '',\n      joburl: joburl ? joburl[1] : ''\n    }\n  });\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4a433619-79f6-48a5-8773-33279c0635a7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "15pKw8EdgBgurbtC0feEO9HpFh0m3y46wGAbIMrgH3_w",
+          "mode": "list",
+          "cachedResultName": "CompanyLeads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15pKw8EdgBgurbtC0feEO9HpFh0m3y46wGAbIMrgH3_w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15pKw8EdgBgurbtC0feEO9HpFh0m3y46wGAbIMrgH3_w/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobname",
+              "displayName": "jobname",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "joburl",
+              "displayName": "joburl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "worktype",
+              "displayName": "worktype",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "id": "15d30d11-0a4a-4352-bb1c-34c56ac29f33",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JRYtVvQncrDwDfob",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "03ebde46-3a4a-40a3-ad0a-5201b4c49308",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "915be9c858629ea2f18e486d73f34d55a4f6cba9ebcf3539c713947211889a9f"
+  },
+  "id": "yYeMZEjfIEZh0dRL",
+  "tags": []
+}
